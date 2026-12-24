@@ -43,6 +43,8 @@ function App() {
   const [lowOnly, setLowOnly] = useState(false);
   const [form, setForm] = useState<ProductInput>(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [aiPrompt, setAiPrompt] = useState("");
+  const [aiLoading, setAiLoading] = useState(false);
   const [newCategory, setNewCategory] = useState("");
   const [error, setError] = useState("");
 
@@ -101,6 +103,30 @@ function App() {
       .then(setProducts)
       .catch((e) => setError(toMessage(e)));
   }, [user, search, filterCategory, lowOnly]);
+
+  async function handleGenerateAI() {
+  if (!aiPrompt.trim()) {
+    setError("Masukkan deskripsi produk terlebih dahulu.");
+    return;
+  }
+
+  setAiLoading(true);
+  setError("");
+
+  try {
+    const result = await api.generateProductDraft(aiPrompt);
+
+    setForm((prev) => ({
+      ...prev,
+      name: result.name,
+      description: result.description,
+    }));
+  } catch (err) {
+    setError(toMessage(err));
+  } finally {
+    setAiLoading(false);
+  }
+}
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -236,7 +262,26 @@ function App() {
         <h2>{editingId ? "Edit Produk" : "Tambah Produk"}</h2>
         <form className="grid" onSubmit={handleSubmit}>
           <label>
-            Nama
+            {!editingId && (
+        <div className="ai-assistant">
+          <label>
+            Deskripsi produk untuk AI Gemini
+            <input
+              placeholder="Contoh: Keyboard mechanical RGB warna hitam"
+              value={aiPrompt}
+              onChange={(e) => setAiPrompt(e.target.value)}
+            />
+          </label>
+
+          <button
+            type="button"
+            onClick={handleGenerateAI}
+            disabled={aiLoading}
+          >
+            {aiLoading ? "Sedang menghasilkan..." : "Generate dengan AI"}
+          </button>
+        </div>
+      )}
             <input
               required
               value={form.name}

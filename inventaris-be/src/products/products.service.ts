@@ -9,21 +9,26 @@ import { QueryProductDto } from './dto/query-product.dto.js';
 export class ProductsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findAll(query: QueryProductDto) {
-    const products = await this.prisma.product.findMany({
-      where: {
-        categoryId: query.categoryId,
-        name: query.search
-          ? { contains: query.search, mode: 'insensitive' }
-          : undefined,
-      },
-      include: { category: true },
-      orderBy: { createdAt: 'desc' },
-    });
-    return query.lowStock
-      ? products.filter((p) => p.stock <= p.minStock)
-      : products;
-  }
+  
+async findAll(query: QueryProductDto) {
+  const products = await this.prisma.product.findMany({
+    where: {
+      categoryId: query.categoryId,
+      name: query.search
+        ? { contains: query.search, mode: 'insensitive' }
+        : undefined,
+      ...(query.lowStock
+        ? { stock: { lte: this.prisma.product.fields.minStock } }
+        : {}),
+    },
+    include: { category: true },
+    orderBy: { createdAt: 'desc' },
+    skip: query.skip ?? 0,
+    take: query.take ?? 20,
+  });
+
+  return products;
+}
 
   async findOne(id: string) {
     const product = await this.prisma.product.findUnique({

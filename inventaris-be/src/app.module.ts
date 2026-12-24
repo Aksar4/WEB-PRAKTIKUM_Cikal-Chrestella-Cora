@@ -13,6 +13,7 @@ import { CategoriesModule } from './categories/categories.module.js';
 import { ProductsModule } from './products/products.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { LoggerMiddleware } from './common/middleware/logger.middleware.js';
+import { AiModule } from './ai/ai.module.js';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { LoggerMiddleware } from './common/middleware/logger.middleware.js';
     AuthModule,
     CategoriesModule,
     ProductsModule,
+    AiModule,
   ],
   providers: [
     {

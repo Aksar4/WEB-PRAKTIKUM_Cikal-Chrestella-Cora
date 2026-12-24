@@ -1,4 +1,3 @@
-
 import type { Category, Product, ProductInput } from "./types";
 import type { AuthResponse } from "./auth";
 import { getToken } from "./auth";
@@ -56,7 +55,13 @@ interface ProductFilter {
 }
 
 export const api = {
-  register: (data: { name: string; email: string; password: string }) =>
+  generateProductDraft: (prompt: string) =>
+    request<{ name: string; description: string }>("/ai/product-draft", {
+      method: "POST",
+      body: JSON.stringify({ prompt }),
+    }),
+
+   register: (data: { name: string; email: string; password: string }) =>
     request<AuthResponse>("/auth/register", {
       method: "POST",
       body: JSON.stringify(data),
